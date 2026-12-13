@@ -1,0 +1,318 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[textwidth=151mm,textheight=232mm,headheight=15pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{RGB}{26,68,101}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Finite 2-class towers in rank four: a negative answer to Martinet's question},
+  pdfauthor={GPT-6.3 Astra, piloted by Francesco Baccetti},pdfsubject={Hilbert 2-class field towers of imaginary quadratic fields}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Finite 2-class towers in rank four}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[R]{\small\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\proofrev}{v0.1.0}
+\newcommand{\src}[2]{\href{https://github.com/fcescob/martinet/blob/\proofrev/#1.lean}{\texttt{#2}}}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Finite 2-class towers in rank four:\\[3pt]
+  a negative answer to Martinet's question\par}
+  \vspace{9pt}
+  {\large GPT-6.3 Astra\par}
+  {\itshape Piloted by Francesco Baccetti\par}
+  \vspace{4pt}
+  {\small December 2026\par}
+\end{center}
+\begin{abstract}
+We give infinitely many imaginary quadratic fields of $2$-class rank four
+whose Hilbert $2$-class field towers stop after at most three steps. One
+has discriminant $-311619$. For a circulant pattern of quadratic residue
+symbols, we show that every element of the fourth term of the lower
+exponent-$2$ central series of the relevant finite Galois groups is a
+single commutator with complex conjugation. Conjugation therefore acts
+by inversion on this subgroup, forcing it to be abelian. The results are
+formalized in Lean~4.
+\end{abstract}
+
+\section{The rank-four question}
+
+Write $\Hil(F)$ for the maximal everywhere unramified abelian extension
+of a number field $F$ of $2$-power degree. By class field theory it is
+finite, with Galois group the $2$-primary part of the ideal class group
+$\Cl(F)$~\cite{cft}. Set $K_0=K$ and $K_{i+1}=\Hil(K_i)$. A tower stops
+by step $n$ if $K_{n+1}=K_n$, equivalently if $\Cl(K_n)$ has odd order.
+
+For imaginary quadratic $K$, the Golod--Shafarevich criterion gives an
+infinite tower when $d_2\Cl(K)=\dim_{\F_2}\Cl(K)/2\Cl(K)\geq5$, writing
+the class group additively. Martinet asked whether rank four also suffices
+\cite{martinet,wang}. The answer is negative.
+
+\begin{theorem}\label{thm:examples}
+The field $\Q(\sqrt{-311619})$ has $2$-class rank four and $K_4=K_3$.
+The same holds for each field
+\[
+        K=\Q(\sqrt{-7161q}),\qquad q\ \text{prime},\quad q\equiv107\pmod{28644}.
+\]
+In particular there are infinitely many distinct such discriminants.
+\end{theorem}
+
+The progression is Wang's Example~4.5~\cite{wang}. Wang identified the
+residue pattern, called matrix~B there, and pointed out the difficulty of
+exploiting asymmetry in this case. We use the symmetry: five apparently
+different triple commutators have the same graded image. This gives a
+surjective map in every degree from three onward, without determining
+the orders of the tower groups. The result is an upper bound on the
+length of the $2$-tower; it does not assert that all three steps are strict.
+
+\newpage
+\section{From primes to involutions}
+
+Let $d_i$ be five negative prime discriminants supported on distinct rational
+primes $p_i$, indexed by $i\in\Z/5\Z$. Thus $d_i=-p_i$ for an odd prime
+$p_i\equiv3\pmod4$, and a factor at $2$ is $-4$ or $-8$. Put $D=\prod_i d_i$.
+We use the Kronecker symbol and take the prime at which we evaluate as
+the row index. Our condition, for $i\ne j$, is
+\begin{equation}\label{eq:cycle}
+ \left(\frac{d_j}{p_i}\right)=-1 \quad\Longleftrightarrow\quad
+ j=i+1\ \text{or}\ j=i+2.
+\end{equation}
+This transposes Wang's convention for the R\'edei matrix; reversing the
+cyclic order compensates for the transpose. A factor $-4$ cannot occur
+in~\eqref{eq:cycle}, since its symbol at each of the four odd primes is $-1$.
+
+\begin{theorem}[Circulant criterion]\label{thm:cycle}
+Under~\eqref{eq:cycle}, $K=\Q(\sqrt D)$ has discriminant $D$, $d_2\Cl(K)=4$
+and $K_4=K_3$.
+\end{theorem}
+
+The product of the coprime prime discriminants is a negative fundamental
+discriminant. Gauss's genus theory gives $d_2\Cl(K)=5-1$; see
+\cite[\S2]{wang}. Put $E=\Q(\sqrt{d_0},\ldots,\sqrt{d_4})$. At $p_i$
+only one of these quadratic extensions is ramified. The compositum of
+the others is unramified there, so the ramification index in $E/\Q$ is
+exactly two, already attained in $K/\Q$. This also works at $2$. Thus
+$E/K$ is an everywhere unramified abelian $2$-extension and $E\subseteq K_1$.
+
+\begin{lemma}\label{lem:local}
+Let $L/\Q$ be a finite Galois $2$-extension containing $E$, unramified over
+$K$ at all finite places. Then $H=\Gal(L/\Q)$ has involutory generators
+$x_0,\ldots,x_4$, an involution $c$ and elements $y_i$ such that
+\begin{equation}\label{eq:words}
+ [x_i,y_i]=1,\qquad y_i\equiv x_{i+1}x_{i+2},\qquad
+ c\equiv x_0x_1x_2x_3x_4\pmod{H'}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose one prime above each $p_i$ and let $x_i$ generate its inertia group,
+of order two. If the $x_i$ lay in a proper subgroup, they would lie in a
+maximal subgroup, normal of index two in the finite $2$-group $H$. It
+would contain all conjugates of the chosen inertia groups. Its quadratic
+fixed field would be unramified at every finite prime of $\Q$, impossible.
+
+Each $x_i$ changes just the $i$th sign on the five square roots. The signs
+therefore give $H^{\ab}\simeq\F_2^5$: the five generators have order two
+and their images are independent. Complex conjugation $c$ changes all
+five signs. A Frobenius lift at the chosen prime centralizes $x_i$ since
+the decomposition group normalizes inertia and $\operatorname{Aut}(C_2)=1$.
+On the other four roots its signs are the symbols in~\eqref{eq:cycle}.
+Multiplication by $x_i$ if necessary fixes the $i$th root and gives $y_i$.
+\end{proof}
+
+\newpage
+\section{The cyclic calculation}
+
+We now use only the finite $2$-group $H$, its involutory generators,
+$c^2=1$ and~\eqref{eq:words}. No presentation for $H$ is needed.
+Use $[a,b]=aba^{-1}b^{-1}$. Write
+\[
+ P_1=H,\qquad P_{n+1}=P_n^2[P_n,H],\qquad L_n=P_n/P_{n+1},
+\]
+where $P_n^2$ is generated by squares. This is the lower exponent-$2$
+central series, not the Zassenhaus filtration. The $L_n$ are vector spaces
+over $\F_2$. Denote the image of $x_i$ in $L_1$ by $X_i$. Put
+$D_i u=[u,X_i]$ and $Cu=[u,\bar c]$, with $\bar c$ the image of $c$.
+By~\eqref{eq:words}, $C=\sum_i D_i$.
+
+We recall the relevant mixed Lie identities~\cite[\S2]{lm}. The bracket
+induced by commutation is alternating, hence symmetric in characteristic
+two, and satisfies Jacobi. Squaring induces $\pi\colon L_n\to L_{n+1}$,
+linear for $n\geq2$. We use
+\begin{equation}\label{eq:mixed}
+ D_i\pi=\pi D_i\quad(n\geq2),\qquad D_i^2=\pi D_i\quad(n\geq1).
+\end{equation}
+Indeed $[P_n,P_2]\subseteq P_{n+2}$, since for $a\in P_n$ the map
+$g\mapsto[a,g]\bmod P_{n+2}$ is a homomorphism to an elementary abelian
+group. This gives additivity of squaring from degree two and permits
+replacing $[a^2,x_i]$ by $[a,x_i]^2$ modulo $P_{n+3}$ for $n\geq2$.
+The second identity follows already in $H$ from the fact that $x_i$ inverts
+$[a,x_i]$. We never use additivity of squaring in degree one.
+
+Since $H^{\ab}$ has exponent two, $P_2=H'$. The brackets of pairs of
+generators span $L_2$, and the finite-prime relations in~\eqref{eq:words} give
+\begin{equation}\label{eq:r}
+ r_i=[X_i,X_{i+1}]=[X_i,X_{i+2}].
+\end{equation}
+These five $r_i$ span $L_2$ because every unordered pair occurs.
+
+\begin{lemma}\label{lem:t}
+There is a single $t\in L_3$ such that for every $i$,
+\[
+ \begin{array}{c|ccccc}
+ j & i&i+1&i+2&i+3&i+4\\ \hline
+ D_jr_i & \pi r_i&\pi r_i&\pi r_i&t&0
+ \end{array}
+ \qquad\text{and}\qquad D_jt=\pi t\quad\text{for all }j.
+\]
+\end{lemma}
+\begin{proof}
+The first three entries follow from~\eqref{eq:mixed} and~\eqref{eq:r}.
+Jacobi on $(X_{i-1},X_i,X_{i+1})$ gives
+$D_{i-1}r_i+\pi r_{i-1}+\pi r_{i-1}=0$. This gives the last entry.
+Set $t_i=D_{i+3}r_i$. Jacobi on $(X_i,X_{i+1},X_{i+3})$ now gives
+$t_i+D_i r_{i+1}+t_{i+3}=0$. The middle term vanishes, and adding three
+cycles through all five indices. Thus $t_i=t$ for all $i$. For any $j$,
+write $t=D_jr_{j-3}$ and use $D_j^2=\pi D_j$.
+\end{proof}
+
+\newpage
+\section{Lifting and termination}
+
+\begin{proposition}\label{prop:surj}
+For every $n\geq3$, $C L_n=\pi L_n=L_{n+1}$.
+\end{proposition}
+\begin{proof}
+For $n\geq2$ the definition of the series gives
+$L_{n+1}=\pi L_n+\sum_j D_j L_n$. Thus $L_3$ is spanned by the $\pi r_i$
+and $t$. Lemma~\ref{lem:t} and~\eqref{eq:mixed} put every $D_j L_3$ in
+$\pi L_3$, so $L_4=\pi L_3$. Moreover $Cr_i=\pi r_i+t$ and $Ct=5\pi t=\pi t$.
+The required preimages in degree three are explicit:
+\[
+ C(\pi r_i+t)=\pi(\pi r_i+t)+\pi t=\pi^2 r_i,\qquad Ct=\pi t.
+\]
+Hence $C L_3=L_4$. If $C L_n=\pi L_n=L_{n+1}$ then
+\[
+ L_{n+2}=\pi^2L_n+\sum_j D_j\pi L_n=\pi L_{n+1},\qquad
+ C L_{n+1}=C\pi L_n=\pi C L_n=\pi L_{n+1}.
+\]
+This proves the assertion without assuming that $\pi$ is injective or
+that any of the displayed spanning vectors are independent.
+\end{proof}
+
+\begin{proposition}\label{prop:inversion}
+Every $z\in P_4$ is $[x,c]$ for some $x\in P_3$. Consequently $P_4$ is
+abelian and $H'''=1$.
+\end{proposition}
+\begin{proof}
+Start with $x=1$ and $n=3$. If $z[x,c]^{-1}\in P_{n+1}$, choose $y\in P_n$
+by Proposition~\ref{prop:surj} so that $[y,c]$ represents this error in
+$L_{n+1}$. Then
+\[
+ [xy,c]=x[y,c]x^{-1}[x,c]\equiv[y,c][x,c]\equiv z\pmod{P_{n+2}}.
+\]
+Replace $x$ by $xy$ and increase $n$ by one. The series terminates for a
+finite $2$-group: induction on the order puts a term in the center by
+passing to the quotient by the center, and repeated squaring finishes.
+Thus one commutator suffices, not merely a product of commutators.
+
+As $c^2=1$, $c[x,c]c^{-1}=[x,c]^{-1}$. So conjugation by $c$ is inversion
+on all of $P_4$, forcing $P_4$ to commute. Finally $H''=[P_2,P_2]\subseteq P_4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cycle}]
+Take $L=K_4$. Every $K_i$ is Galois over $\Q$ by the uniqueness of the
+Hilbert $2$-class field under conjugation. Since $E\subseteq K_1$, Lemma~\ref{lem:local}
+and Proposition~\ref{prop:inversion} give $H'''=1$. Let $G_i=\Gal(L/K_i)$.
+For $0\leq i<4$ the fixed field of $G_i'$ is the maximal abelian subextension
+of $L/K_i$. It is unramified of $2$-power degree and contains $K_{i+1}$,
+so equals $K_{i+1}$ by maximality. Thus $G_{i+1}=G_i'$ and $G_3=G_0'''\leq
+H'''=1$. This proves $K_3=L$; no infinite Galois group was assumed finite.
+\end{proof}
+
+\newpage
+\section{Examples and formal verification}
+
+\begin{proof}[Proof of Theorem~\ref{thm:examples}]
+For $D=-311619$, the ordered prime discriminants and the off-diagonal
+nonresidue bits (one for a negative symbol) are
+\[
+ (-3,-19,-7,-11,-71),\qquad
+ \begin{pmatrix}
+ -&1&1&0&0\\ 0&-&1&1&0\\ 0&0&-&1&1\\ 1&0&0&-&1\\ 1&1&0&0&-
+ \end{pmatrix}.
+\]
+The entries follow by raising $d_j$ to $(p_i-1)/2$ modulo $p_i$. For
+instance the two nonsquares in the first row come from $-19$ and $-7$,
+both $2$ modulo $3$. The same calculation gives the identical matrix for
+$(-3,-31,-7,-107,-11)$. Replace $107$ by a prime $q\equiv107\pmod{28644}$,
+where $28644=4\cdot3\cdot31\cdot7\cdot11$. The column for $-q$ is unchanged
+by reduction at the four fixed primes. For the row at $q$, reciprocity gives
+$\left(\frac{-p}{q}\right)=\left(\frac{q}{p}\right)$ for each fixed $p$,
+so this row is unchanged too. The product is $-7161q$. Apply
+Theorem~\ref{thm:cycle} and Dirichlet's theorem, since $\gcd(107,28644)=1$.
+\end{proof}
+
+The two even discriminants in Wang's Example~4.5 arise from
+$(-3,-19,-7,-23,-8)$ and $(-3,-31,-7,-8,-11)$, with products $-73416$
+and $-57288$. At $2$ the odd discriminants contribute a negative symbol
+precisely when they are $5$ modulo $8$. Both lists give the same matrix.
+
+\paragraph{Formal statements.}
+The \href{https://github.com/fcescob/martinet/tree/\proofrev}{Lean 4.36.0 sources}
+include \src{Martinet}{Martinet.circulant} for Theorem~\ref{thm:cycle},
+\src{MartinetGraded}{LocalWords.length} for the finite-group bound and
+\src{MartinetSteps}{stops\_of\_length} for the tower argument. In
+\src{Audit}{Audit.lean}, \texttt{Audit.witness} spells out the three Hilbert
+steps, the odd terminal class number and the absence of a further nontrivial
+unramified abelian $2$-extension. Run \texttt{sh verify.sh} to build, audit
+axiom dependencies and replay the proof modules with \texttt{leanchecker}.
+
+\paragraph{Acknowledgments.}
+The formalization uses Mathlib, the
+\href{https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/NumberTheory/Multiquadratic}{TauCeti project's genus theory}
+and the \href{https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/Iwasawa/TwoHilbertField.lean}{Hilbert $2$-class field theorem in Google DeepMind's PaperLib}.
+Francesco Baccetti directed the research and verification.
+
+\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{3pt}
+\bibitem{lm}
+J.~Labute and J.~Min\'a\v c, \emph{Mild pro-$2$-groups and $2$-extensions of
+$\Q$ with restricted ramification}, \href{https://arxiv.org/abs/0903.4383}{arXiv:0903.4383}, \S2.
+\bibitem{martinet}
+J.~Martinet, \emph{Tours de corps de classes et estimations de discriminants},
+Invent. Math. \textbf{44} (1978), 65--73.
+\href{https://doi.org/10.1007/BF01389902}{doi:10.1007/BF01389902}.
+\bibitem{cft}
+J.~S.~Milne, \emph{Class Field Theory},
+\href{https://www.jmilne.org/math/CourseNotes/CFT.pdf}{course notes, version 4.03} (2020).
+\bibitem{wang}
+V.~Y.~Wang, \emph{On Hilbert $2$-class fields and $2$-towers of imaginary
+quadratic number fields}, \href{https://arxiv.org/abs/1508.06552v3}{arXiv:1508.06552v3},
+\S4.2, Remark~4.4 and Example~4.5.
+\end{thebibliography}
+\end{document}

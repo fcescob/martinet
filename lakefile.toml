@@ -1,0 +1,21 @@
+name = "martinet"
+defaultTargets = ["Martinet"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/google-deepmind/formal-papers"
+rev = "6fbdced1be1cb1154052f19f5ca64052e32dc819"
+
+[[lean_lib]]
+name = "Martinet"
+roots = [
+  "Martinet", "MartinetBase", "MartinetCirculant", "MartinetCriterion",
+  "MartinetData", "MartinetGraded", "MartinetInertia", "MartinetProgression",
+  "MartinetSigns", "MartinetSteps", "MartinetWords", "TowerTermination",
+]
+leanOptions = { warningAsError = true }
